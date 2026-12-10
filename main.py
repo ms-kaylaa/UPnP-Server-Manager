@@ -1,5 +1,5 @@
 import globals
-from server import Server
+from classes.server import Server
 
 import windowhandler
 
@@ -16,7 +16,7 @@ with open("config.json") as f:
 
 for server in globals.serverlist:
     globals.SERVERS.append(
-        Server(server["runPath"], server["port"], server["title"], server["args"])
+        Server(server["runPath"], server["port"], server["externalPort"] if "externalPort" in server else 44444, server["title"], server["args"])
     )
 
 print(globals.SERVERS)

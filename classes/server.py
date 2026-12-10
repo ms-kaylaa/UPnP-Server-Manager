@@ -1,31 +1,34 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from classes.elements.serverlisting import ServerListing
+
 import globals
 
 import subprocess
 import threading
 import os
 import shlex
+import random
+
 from pathlib import Path
 
 import tkinter as tk
 
-from upnp_wrapper import UPnPMapping
+from classes.upnp_wrapper import UPnPMapping
 
-from enum import StrEnum
-class ServerStatus(StrEnum):
-    STARTING = "starting"
-    RUNNING = "running"
-    STOPPING = "stopping"
-    STOPPED = "stopped"
+from enums import ServerStatus
 
 class Server:
-    def __init__(self, runpath, port, title, args=[]):
+    def __init__(self, runpath, port, externalport, title, args=[]):
         self.runpath = runpath
         self.port = port
-        self.title = title
+        self.externalport = externalport
+        self._title = title
 
         self.args = args
 
-        self.status = ServerStatus.STOPPED
+        self._status = ServerStatus.STOPPED
         self._detail = str(ServerStatus.STOPPED)
 
         self.runprocess:subprocess.Popen = None
@@ -33,7 +36,36 @@ class Server:
 
         self.upnpmapping:UPnPMapping = None
 
-        self._detaillistener:tk.Label | None = None
+    @property
+    def serverentry(self) -> ServerListing | None:
+        for serverlisting in globals.SERVER_LISTINGS:
+            if serverlisting.server == self:
+                return serverlisting
+
+        return None
+
+    @property
+    def title(self):
+        return self._title
+    @title.setter
+    def title(self, value):
+        self._title = value
+
+        if self.serverentry:
+            self.serverentry.titlelabel.config(text=value)
+
+    @property
+    def status(self):
+        return self._status
+    @status.setter
+    def status(self, value):
+        self._status = value
+
+        if self.serverentry:
+            if value == ServerStatus.RUNNING or value == ServerStatus.STARTING:
+                self.serverentry.startstopbutton.config(text="stop")
+            else:
+                self.serverentry.startstopbutton.config(text="start")
 
     @property
     def detail(self):
@@ -42,22 +74,8 @@ class Server:
     def detail(self, value):
         self._detail = value
 
-        if self.detaillistener and self.detaillistener.winfo_exists():
-            self.detaillistener.config(text=value)
-
-    @property
-    def detaillistener(self):
-        return self._detaillistener
-    @detaillistener.setter
-    def detaillistener(self, value:tk.Label | None):
-        self._detaillistener = value
-        if not value:
-            return
-
-        def ondestroy(event):
-            self.detaillistener = None
-
-        value.bind("<Destroy>", ondestroy)
+        if self.serverentry:
+            self.serverentry.statuslabel.config(text=value)
 
     def setstatus(self, status:ServerStatus, detail=""):
         self.status = status
@@ -73,7 +91,7 @@ class Server:
 
         def _start():
             self.setstatus(ServerStatus.STARTING, "configuring upnp")
-            self.upnpmapping = UPnPMapping(self.title, self.port)
+            self.upnpmapping = UPnPMapping(self.title, self.port, self.externalport)
 
             print(f"starting server with runpath {self.runpath}")
             print(f"runpath exists: {os.path.exists(self.runpath)}")
@@ -121,3 +139,13 @@ class Server:
     @property
     def running(self):
         return self.status == ServerStatus.RUNNING
+
+    def serialize(self):
+        return {
+            "runPath": self.runpath,
+            "port": self.port,
+            "externalPort": self.externalport,
+            "title": self.title,
+
+            "args": self.args
+        }

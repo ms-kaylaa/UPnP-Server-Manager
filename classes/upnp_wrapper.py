@@ -14,12 +14,11 @@ print(f"external address: {upnp.externalipaddress()}")
 globals.externaddr = upnp.externalipaddress()
 
 class UPnPMapping:
-    def __init__(self, title, port, method="UDP"):
+    def __init__(self, title, port, externalport, method="UDP"):
         self.title = title
         self.port = port
         self.method = method
-
-        self.externalport = 49152 # band aid test
+        self.externalport = externalport
 
         self.made = False
 

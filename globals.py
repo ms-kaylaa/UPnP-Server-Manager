@@ -4,14 +4,21 @@ from typing import TYPE_CHECKING
 import json
 
 if TYPE_CHECKING:
-    from upnp_wrapper import UPnPMapping
-    from server import Server
+    from classes.upnp_wrapper import UPnPMapping
+    from classes.server import Server
+
+    from classes.elements.serverlisting import ServerListing
 
 MAPPINGS:list[UPnPMapping] = []
 SERVERS:list[Server] = []
+SERVER_LISTINGS:list[ServerListing] = []
 
-serverlist = [] # raw json for re-saving later
+serverlist = []
 def saveserverlist():
+    serverlist = []
+    for server in SERVERS:
+        serverlist.append(server.serialize())
+
     with open("config.json") as f:
         json.dump(serverlist, f, indent=4)
 
