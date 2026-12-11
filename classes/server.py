@@ -5,19 +5,16 @@ if TYPE_CHECKING:
 
 import globals
 
-import subprocess
-import threading
 import os
 import shlex
-import random
+import subprocess
+import threading
 
 from pathlib import Path
-
-import tkinter as tk
-
-from classes.upnp_wrapper import UPnPMapping
+from tkinter import messagebox
 
 from enums import ServerStatus
+from classes.upnp_wrapper import UPnPMapping, UPnPNotReadyError
 
 class Server:
     def __init__(self, runpath, port, externalport, title, args=[]):
@@ -26,7 +23,7 @@ class Server:
         self.externalport = externalport
         self._title = title
 
-        self.args = args
+        self.args:list[str] = args
 
         self._status = ServerStatus.STOPPED
         self._detail = str(ServerStatus.STOPPED)
@@ -91,15 +88,21 @@ class Server:
 
         def _start():
             self.setstatus(ServerStatus.STARTING, "configuring upnp")
-            self.upnpmapping = UPnPMapping(self.title, self.port, self.externalport)
+            try:
+                self.upnpmapping = UPnPMapping(self.title, self.port, self.externalport)
+            except UPnPNotReadyError:
+                print("upnp not ready")
+                messagebox.showerror("UPnP Not Ready", "UPnP has not finished discovery yet. Try again in a few seconds.")
+                self.setstatus(ServerStatus.STOPPED)
+                return
 
             print(f"starting server with runpath {self.runpath}")
             print(f"runpath exists: {os.path.exists(self.runpath)}")
             
             # start the server!!
-            cmd = f"\"{self.runpath}\" -console -port {self.port}"
+            cmd = f"\"{self.runpath}\" -console"
             for arg in self.args:
-                cmd += f" {arg}"
+                cmd += f" {arg.replace("{port}", str(self.port))}"
 
             shlexed = shlex.split(cmd)
             print(f"shlexed: {shlexed}")

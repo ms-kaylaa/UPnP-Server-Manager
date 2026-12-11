@@ -3,6 +3,8 @@ import tkinter as tk
 
 from enums import ServerStatus
 
+from classes.elements.modals.configmodal import ConfigModal
+
 class ServerListing(tk.Frame):
     def __init__(self, parent, serveridx):
         super().__init__(
@@ -77,7 +79,15 @@ class ServerListing(tk.Frame):
         )
         self.configbutton.pack(side="right", padx=5)
 
+        def _makeconfigmodal():
+            ConfigModal(globals.window, self.server)
+
+        self.configbutton.config(command=_makeconfigmodal)
+
         globals.SERVER_LISTINGS.append(self)
-        def _remove():
+        def _remove(e):
             globals.SERVER_LISTINGS.remove(self)
         self.bind("<Destroy>", _remove)
+
+    def refresh(self):
+        self.titlelabel.config(text=self.server.title)

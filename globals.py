@@ -2,8 +2,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import json
+import tkinter as tk
 
 if TYPE_CHECKING:
+    from classes.elements.serverlist import ServerList
     from classes.upnp_wrapper import UPnPMapping
     from classes.server import Server
 
@@ -13,13 +15,16 @@ MAPPINGS:list[UPnPMapping] = []
 SERVERS:list[Server] = []
 SERVER_LISTINGS:list[ServerListing] = []
 
+window:tk.Tk = None
+pager:tk.Label = None
+
 serverlist = []
 def saveserverlist():
     serverlist = []
     for server in SERVERS:
         serverlist.append(server.serialize())
 
-    with open("config.json") as f:
+    with open("config.json", 'w') as f:
         json.dump(serverlist, f, indent=4)
 
 externaddr = None

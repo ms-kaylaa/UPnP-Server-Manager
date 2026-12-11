@@ -3,20 +3,15 @@ import globals
 import tkinter as tk
 from tkinter import font as tkfont
 
-from classes.elements.serverlisting import ServerListing
+from classes.elements.serverlist import ServerList
+from classes.elements.modals.newservermodal import NewServerModal
 
 WIDTH = 800
 HEIGHT = 600
 
-def makeconfigpopup():
-    pass
-
-def makeaddserverpopup():
-    pass
-
 def makewindow():
     window = tk.Tk()
-    window.title("AWESOME SERVER MANAGER 900")
+    window.title("UPnP Server Manager")
     window.update_idletasks()
 
     # change the font
@@ -38,29 +33,16 @@ def makewindow():
     # apply padding to the entire thing
     window.config(padx=5,pady=5)
 
-    frame = tk.LabelFrame(
-        window,
-
-        # borderwidth=4,
-        # relief="groove"
-
-        text="Server List",
-        fg="#A0A0A0",
-
-        borderwidth=2,
-        relief="groove"
-    )
-    frame.place(relwidth=1, relheight=.8)
-
-    for i, srv in enumerate(globals.SERVERS):
-        newframe = ServerListing(frame, i)
-        newframe.place(relwidth=1,relheight=1/5,rely=(i%5)/5)
-
+    def _makeaddmodal():
+        NewServerModal(window)
     panicbutton = tk.Button(
         window,
 
-        text="PANIC DELETE ALL UPNP MAPPINGS AND SHUTDOWN ALL SERVERS",
-        command=globals.PANIC_DELETE_ALL_MAPPINGS,
+        # text="PANIC DELETE ALL UPNP MAPPINGS AND SHUTDOWN ALL SERVERS",
+        # command=globals.PANIC_DELETE_ALL_MAPPINGS,
+
+        text="Add server",
+        command=_makeaddmodal,
 
         borderwidth=3,
         relief="raised"
@@ -74,6 +56,24 @@ def makewindow():
 
         anchor="center"
     )
+
+    pager = tk.Label(
+        window,
+
+        fg="#A0A0A0",
+        text="0/0",
+        justify="center"
+    )
+    pager.place(
+        relx=.5,
+        rely=.95,
+
+        anchor="n"
+    )
+    globals.pager = pager
+
+    serverlist = ServerList(window)
+    serverlist.place(relwidth=1, relheight=.8)
 
     leftbutton = tk.Button(
         window,
@@ -92,6 +92,7 @@ def makewindow():
 
         anchor="center"
     )
+    leftbutton.config(command=serverlist.last_page)
 
     rightbutton = tk.Button(
         window,
@@ -110,5 +111,6 @@ def makewindow():
 
         anchor="center"
     )
+    rightbutton.config(command=serverlist.next_page)
 
     return window

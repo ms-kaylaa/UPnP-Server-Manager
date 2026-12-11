@@ -1,20 +1,33 @@
 import globals
 import miniupnpc
 
+import threading
+
 upnp = miniupnpc.UPnP()
 upnp.discoverdelay = 2000
-print(f"upnp devices: {upnp.discover()}")
-upnp.selectigd()
 
-local_ip = upnp.lanaddr
+local_ip = None
 
-print(f"lanaddr: {local_ip}")
-print(f"external address: {upnp.externalipaddress()}")
+def _discover():
+    global local_ip
 
-globals.externaddr = upnp.externalipaddress()
+    print(f"upnp devices: {upnp.discover()}")
+    upnp.selectigd()
+
+    local_ip = upnp.lanaddr
+
+    print(f"lanaddr: {local_ip}")
+    print(f"external address: {upnp.externalipaddress()}")
+
+    globals.externaddr = upnp.externalipaddress()
+
+threading.Thread(target=_discover).start()
 
 class UPnPMapping:
     def __init__(self, title, port, externalport, method="UDP"):
+        if not local_ip:
+            raise UPnPNotReadyError()
+
         self.title = title
         self.port = port
         self.method = method
@@ -69,6 +82,10 @@ class UPnPMapping:
 class UPnPError(Exception):
     def __init__(self, *args):
         super().__init__(*args)
+
+class UPnPNotReadyError(UPnPError):
+    def __init__(self):
+        super().__init__()
 
 class MappingAlreadyExistsError(UPnPError):
     def __init__(self, port, method, *args):

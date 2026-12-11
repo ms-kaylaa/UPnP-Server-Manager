@@ -2,6 +2,7 @@ import globals
 from classes.server import Server
 
 import windowhandler
+import validations
 
 import json
 import os
@@ -22,6 +23,9 @@ for server in globals.serverlist:
 print(globals.SERVERS)
 
 window = windowhandler.makewindow()
+globals.window = window
+validations.register(window)
+
 window.mainloop()
 
 globals.PANIC_DELETE_ALL_MAPPINGS() # JUUUUUST to make sure!
