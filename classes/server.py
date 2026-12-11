@@ -72,7 +72,7 @@ class Server:
         self._detail = value
 
         if self.serverentry:
-            self.serverentry.statuslabel.config(text=value)
+            self.serverentry.statuslabel.config(text=value.capitalize())
 
     def setstatus(self, status:ServerStatus, detail=""):
         self.status = status

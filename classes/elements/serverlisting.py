@@ -38,7 +38,7 @@ class ServerListing(tk.Frame):
 
         self.statuslabel = tk.Label(
             self,
-            text=self.server.detail
+            text=self.server.detail.capitalize()
         )
         self.statuslabel.place(
             relx=.2,
@@ -62,7 +62,7 @@ class ServerListing(tk.Frame):
         self.startstopbutton = tk.Button(
             self.controlsframe,
 
-            text="start",
+            text="Start",
             width=40,
             height=3
         )
@@ -83,7 +83,7 @@ class ServerListing(tk.Frame):
         self.configbutton = tk.Button(
             self.extrabuttonsframe,
         
-            text="config"
+            text="Config"
         )
         self.configbutton.pack(pady=5)
 
