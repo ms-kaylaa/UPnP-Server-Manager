@@ -4,6 +4,10 @@ from typing import TYPE_CHECKING
 import json
 import tkinter as tk
 
+import os
+from pathlib import Path
+import platformdirs
+
 if TYPE_CHECKING:
     from classes.elements.serverlist import ServerList
     from classes.upnp_wrapper import UPnPMapping
@@ -19,15 +23,24 @@ window:tk.Tk = None
 pager:tk.Label = None
 
 serverlist = []
+
+externaddr = None
+
+data_folder = platformdirs.user_data_path("UPnP-Server-Manager", "ms_kaylaa")
+if not os.path.exists("./portable"):
+    data_folder.mkdir(parents=True, exist_ok=True)
+else:
+    data_folder = Path.cwd()
+
+config = data_folder / "config.json"
+
 def saveserverlist():
     serverlist = []
     for server in SERVERS:
         serverlist.append(server.serialize())
 
-    with open("config.json", 'w') as f:
+    with open(config, 'w') as f:
         json.dump(serverlist, f, indent=4)
-
-externaddr = None
 
 def PANIC_DELETE_ALL_MAPPINGS():
     # really should shut down servers first

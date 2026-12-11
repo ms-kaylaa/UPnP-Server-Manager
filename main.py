@@ -7,12 +7,12 @@ import validations
 import json
 import os
 
-if not os.path.exists("./config.json"):
-    with open("config.json", 'w') as f:
+if not globals.config.exists():
+    with open(globals.config, 'w') as f:
         json.dump([], f, indent=4)
 
 # load servers
-with open("config.json") as f:
+with open(globals.config) as f:
     globals.serverlist = json.load(f)
 
 for server in globals.serverlist:
