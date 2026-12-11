@@ -1,6 +1,9 @@
 import globals
 import tkinter as tk
 
+from tkinter import messagebox
+import pyperclip
+
 from enums import ServerStatus
 
 from classes.elements.modals.configmodal import ConfigModal
@@ -72,17 +75,39 @@ class ServerListing(tk.Frame):
                 self.server.stop()
         self.startstopbutton.config(command=startstopclick)
 
+        self.extrabuttonsframe = tk.Frame(
+            self.controlsframe
+        )
+        self.extrabuttonsframe.pack(expand=True)
+
         self.configbutton = tk.Button(
-            self.controlsframe,
+            self.extrabuttonsframe,
         
             text="config"
         )
-        self.configbutton.pack(side="right", padx=5)
+        self.configbutton.pack(pady=5)
 
         def _makeconfigmodal():
             ConfigModal(globals.window, self.server)
 
         self.configbutton.config(command=_makeconfigmodal)
+
+        self.copybutton = tk.Button(
+            self.extrabuttonsframe,
+
+            text="Copy IP:Port"
+        )
+        self.copybutton.pack(pady=5)
+
+        def _copy():
+            if not globals.externaddr:
+                messagebox.showerror("Failed to copy", "External address has not been determined")
+                return
+
+            pyperclip.copy(str(globals.externaddr) + ":" + str(self.server.externalport))
+            messagebox.showinfo("Success", "IP and port copied to clipboard!")
+
+        self.copybutton.config(command=_copy)
 
         globals.SERVER_LISTINGS.append(self)
         def _remove(e):
